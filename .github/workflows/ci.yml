@@ -1,0 +1,39 @@
+name: CI — Verify Math, Monitors & HITL Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check engine scripts tests
+
+      - name: Seed demo DuckDB warehouse
+        run: python scripts/seed_demo_warehouse.py
+
+      - name: Run silent-failure warehouse health monitor
+        run: python scripts/health_check.py
+
+      - name: Execute full test suite (math closure, P&L reclass, HITL fail-closed)
+        run: pytest -v
+
+      - name: Verify end-to-end demo pipeline execution
+        run: python scripts/run_demo_analysis.py > /dev/null

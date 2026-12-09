@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bi-analyst-skill"
+version = "1.0.0"
+description = "Self-serve Commercial, GTM, Revenue & P&L BI Analyst Skill for Coding Agents with verified mathematical bridges, silent-failure monitors, and fail-closed HITL approval gates."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Jesús Méndez", email = "jmc.dev105@gmail.com" }]
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=1.1.0",
+    "pandas>=2.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.7.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bi_analyst", "scripts"]
